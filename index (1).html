@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SASPFUW Final Payment Calculation Sheet (2001-2027)</title>
+<style>
+  :root {
+    --primary: #1a4d2e;
+    --primary-light: #e8f5e9;
+    --accent: #0d6efd;
+    --danger: #b71c1c;
+    --border: #cfd8dc;
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  /* Top App Bar */
+  .topbar {
+    background: var(--primary);
+    color: #fff;
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  }
+  .topbar-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .topbar-sub {
+    font-size: 11px;
+    opacity: 0.85;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 7px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { background: rgba(255,255,255,0.28); }
+  .tab-btn.active {
+    background: #fff;
+    color: var(--primary);
+    border-color: #fff;
+  }
+
+  /* Action Bar */
+  .action-bar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: sticky;
+    top: 52px;
+    z-index: 90;
+  }
+  .live-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12.5px;
+    align-items: center;
+  }
+  .pill {
+    background: #f1f5f9;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid #cbd5e1;
+  }
+  .pill strong { color: #0f172a; }
+  .pill.total-pill {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    font-size: 13.5px;
+  }
+  .pill.total-pill strong { color: #fff; }
+
+  .btn-group {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 6px 12px;
+    border-radius: 5px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: 0.15s;
+  }
+  .btn:hover { background: #f1f5f9; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: #143d24; }
+  .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .btn-danger:hover { background: #8e1515; }
+
+  /* Main Container */
+  .container {
+    max-width: 1380px;
+    margin: 14px auto 40px;
+    padding: 0 14px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 0 0 12px 0;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--primary-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Header Form Grid */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px 16px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .field label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #334155;
+  }
+  .field label .req { color: var(--danger); }
+  .field input, .field select {
+    padding: 6px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 13px;
+    background: #fff;
+    color: var(--text);
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(26,77,46,0.15);
+  }
+
+  /* FY Accordion */
+  .fy-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .fy-block {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    margin-bottom: 8px;
+    background: #fff;
+    overflow: hidden;
+  }
+  .fy-header {
+    background: #eef5f0;
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid transparent;
+  }
+  .fy-block.open .fy-header {
+    border-bottom-color: var(--border);
+    background: #dfeee4;
+  }
+  .fy-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 13.5px;
+  }
+  .fy-badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 12px;
+    background: #cbd5e1;
+    color: #334155;
+    font-weight: 600;
+  }
+  .fy-badge.has-data {
+    background: var(--primary);
+    color: #fff;
+  }
+  .fy-header-right {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    align-items: center;
+  }
+  .fy-body {
+    display: none;
+    padding: 8px;
+    overflow-x: auto;
+  }
+  .fy-block.open .fy-body { display: block; }
+
+  .fy-quickbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+    align-items: center;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .mini-btn {
+    padding: 3px 8px;
+    font-size: 11px;
+    border: 1px solid #94a3b8;
+    border-radius: 4px;
+    background: #f8fafc;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .mini-btn:hover { background: #e2e8f0; }
+
+  /* Data Tables */
+  table.entry-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    min-width: 980px;
+  }
+  table.entry-tbl th, table.entry-tbl td {
+    border: 1px solid #cbd5e1;
+    padding: 4px 5px;
+    text-align: center;
+  }
+  table.entry-tbl th {
+    background: #f1f5f9;
+    font-weight: 700;
+    font-size: 11px;
+    color: #1e293b;
+  }
+  table.entry-tbl input {
+    width: 100%;
+    padding: 3px 5px;
+    border: 1px solid #e2e8f0;
+    border-radius: 3px;
+    font-size: 12px;
+    text-align: right;
+    background: #fff;
+  }
+  table.entry-tbl input.txt-in { text-align: center; }
+  table.entry-tbl input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #f0fdf4;
+  }
+  table.entry-tbl input.invalid {
+    border-color: var(--danger);
+    background: #ffebee;
+  }
+  .calc-cell {
+    background: #f8fafc;
+    text-align: right !important;
+    font-variant-numeric: tabular-nums;
+    padding-right: 7px !important;
+  }
+  .month-cell {
+    font-weight: 700;
+    background: #f8fafc;
+    white-space: nowrap;
+  }
+  .tot-row td {
+    background: #e2e8f0 !important;
+    font-weight: 700;
+    text-align: right !important;
+    padding: 5px 7px !important;
+  }
+  .tot-row td:first-child { text-align: center !important; }
+  .cls-row td {
+    background: #dcfce7 !important;
+    font-weight: 700;
+    color: #14532d;
+    padding: 5px 8px !important;
+  }
+
+  /* Calculation Sheet (Print Preview Style) */
+  .print-sheet {
+    background: #fff;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 12mm 10mm;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  }
+  .print-header {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .print-header h2 {
+    margin: 0;
+    font-size: 17px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    text-decoration: underline;
+  }
+  .print-header .sub {
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 3px;
+  }
+  table.meta-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+    font-size: 11.5px;
+  }
+  table.meta-tbl td {
+    border: 1px solid #334155;
+    padding: 4px 6px;
+  }
+  table.meta-tbl td.lbl {
+    font-weight: 700;
+    background: #f1f5f9;
+    width: 22%;
+  }
+  table.meta-tbl td.val {
+    width: 28%;
+    font-weight: 600;
+  }
+
+  table.summary-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    margin-bottom: 10px;
+  }
+  table.summary-tbl th, table.summary-tbl td {
+    border: 1px solid #334155;
+    padding: 3.5px 5px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  table.summary-tbl th {
+    background: #e2e8f0;
+    text-align: center;
+    font-weight: 700;
+    font-size: 10.5px;
+  }
+  table.summary-tbl td:first-child {
+    text-align: center;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .grand-box {
+    width: 55%;
+    margin-left: auto;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-bottom: 18px;
+  }
+  .grand-box td {
+    border: 1px solid #334155;
+    padding: 5px 8px;
+  }
+  .grand-box td:first-child {
+    font-weight: 700;
+    background: #f8fafc;
+  }
+  .grand-box td:last-child {
+    text-align: right;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    width: 36%;
+  }
+  .grand-box tr.final-row td {
+    background: #dcfce7;
+    font-size: 13.5px;
+    color: #14532d;
+  }
+
+  .sig-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 28px;
+    font-size: 11.5px;
+    text-align: center;
+  }
+  .sig-box {
+    border-top: 1px solid #334155;
+    padding-top: 5px;
+  }
+  .sig-box .role { font-weight: 700; }
+  .sig-date-in {
+    border: none;
+    border-bottom: 1px dashed #64748b;
+    font-size: 11px;
+    width: 92px;
+    text-align: center;
+    background: transparent;
+    color: #1e293b;
+  }
+
+  /* Interest Rate Table */
+  table.ir-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  table.ir-tbl th, table.ir-tbl td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 8px;
+    text-align: center;
+  }
+  table.ir-tbl th {
+    background: var(--primary);
+    color: #fff;
+  }
+  table.ir-tbl tr:nth-child(even) { background: #f8fafc; }
+  table.ir-tbl input.rate-in {
+    width: 72px;
+    padding: 3px 6px;
+    text-align: right;
+    border: 1px solid #94a3b8;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  table.ir-tbl a {
+    color: #0d6efd;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  table.ir-tbl a:hover { text-decoration: underline; }
+
+  /* Print Rules */
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+  @media print {
+    body { background: #fff; }
+    .topbar, .action-bar, .no-print { display: none !important; }
+    .container { margin: 0; padding: 0; max-width: 100%; }
+    .tab-panel { display: none !important; }
+    .tab-panel.print-target { display: block !important; }
+    .print-sheet {
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      max-width: 100%;
+      margin: 0;
+    }
+    .sig-date-in { border-bottom: none; }
+    table.summary-tbl, table.meta-tbl, .grand-box { page-break-inside: auto; }
+    tr { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar no-print">
+  <div>
+    <div class="topbar-title">SASPFUW Final Payment Calculation Sheet (2001–2027)</div>
+    <div class="topbar-sub">RLO Tamluk • Month-wise Entry, Auto Interest &amp; Compact A4 PDF</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('entry')">1. Entry Form</button>
+    <button class="tab-btn" onclick="switchTab('calc')">2. Calculation Sheet (PDF)</button>
+    <button class="tab-btn" onclick="switchTab('rates')">3. Interest Rate (Orders)</button>
+  </div>
+</div>
+
+<div class="action-bar no-print">
+  <div class="live-summary">
+    <span class="pill">Benf: <strong id="topBenf">0.00</strong></span>
+    <span class="pill">Govt: <strong id="topGovt">0.00</strong></span>
+    <span class="pill">Interest (INT): <strong id="topInt">0</strong></span>
+    <span class="pill">Excess: <strong id="topExc">0.00</strong></span>
+    <span class="pill total-pill">TOTAL PAYABLE: ₹ <strong id="topTotal">0.00</strong></span>
+  </div>
+  <div class="btn-group">
+    <button class="btn btn-primary" onclick="printCalculationSheet()">🖨️ Print / Save PDF</button>
+    <button class="btn" onclick="exportJSON()">💾 Save Backup</button>
+    <button class="btn" onclick="document.getElementById('importFile').click()">📂 Load Backup</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+    <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear / রিসেট</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- TAB 1: ENTRY FORM -->
+  <div id="tab-entry" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">
+        <span>Beneficiary Details (উপভোক্তার তথ্য)</span>
+        <span style="font-size:11.5px; font-weight:500; color:#64748b;">স্বয়ংক্রিয়ভাবে সেভ হচ্ছে (Auto-saved)</span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>SASPFUW Account No <span class="req">**</span></label>
+          <input type="text" id="h_accNo" oninput="onHeaderChange()">
+        </div>
+        <div class="field">
+          <label>SSIN</label>
+          <input type="text" id="h_ssin" oninput="onHeaderChange()">
+        </div>
+        <div class="field">
+          <label>Nature of Payment</label>
+          <select id="h_nature" onchange="onHeaderChange()">
+            <option value="">-- Select --</option>
+            <option value="MATURITY">MATURITY</option>
+            <option value="PRE-MATURITY">PRE-MATURITY</option>
+            <option value="DEATH">DEATH</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Name of the Beneficiary <span class="req">**</span></label>
+          <input type="text" id="h_benfName" oninput="onBenfNameInput()">
+        </div>
+        <div class="field">
+          <label>Name of the Applicant</label>
+          <input type="text" id="h_appName" oninput="onAppNameInput()" placeholder="ফাঁকা থাকলে Beneficiary Name বসবে">
+        </div>
+        <div class="field">
+          <label>LWFC <span class="req">**</span></label>
+          <select id="h_lwfc" onchange="onHeaderChange()">
+            <option value="">-- Select LWFC --</option>
+            <option value="TAMLUK-I">TAMLUK-I</option>
+            <option value="TAMLUK MUNICIPALITY">TAMLUK MUNICIPALITY</option>
+            <option value="MOYNA">MOYNA</option>
+            <option value="NANDAKUMAR">NANDAKUMAR</option>
+            <option value="CHANDIPUR">CHANDIPUR</option>
+            <option value="PANSKURA-I">PANSKURA-I</option>
+            <option value="PANSKURA MUNICIPALITY">PANSKURA MUNICIPALITY</option>
+            <option value="KOLAGHAT">KOLAGHAT</option>
+            <option value="SAHID MATANGINI">SAHID MATANGINI</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>GP Name / Ward No <span class="req">**</span></label>
+          <input type="text" id="h_gp" list="gpList" oninput="onHeaderChange()" onchange="saveCustomGP(this.value)" placeholder="টাইপ করুন বা তালিকা থেকে বেছে নিন">
+          <datalist id="gpList"></datalist>
+        </div>
+        <div class="field">
+          <label>Sl. No. of the Register (IF ANY)</label>
+          <input type="text" id="h_regSl" oninput="onHeaderChange()">
+        </div>
+        <div class="field">
+          <label>BANK ACCOUNT <span class="req">**</span></label>
+          <input type="text" id="h_bankAcc" oninput="onHeaderChange()">
+        </div>
+        <div class="field">
+          <label>IFS CODE <span class="req">**</span></label>
+          <input type="text" id="h_ifsc" oninput="this.value=this.value.toUpperCase(); onHeaderChange()">
+        </div>
+        <div class="field">
+          <label>Aadhaar No</label>
+          <input type="text" id="h_aadhaar" maxlength="14" oninput="onHeaderChange()">
+        </div>
+        <div class="field">
+          <label>Mobile No <span class="req">**</span></label>
+          <input type="text" id="h_mobile" maxlength="12" oninput="onHeaderChange()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Month-wise Contribution Entry (April 2001 – March 2027)</span>
+        <div class="fy-controls" style="margin:0;">
+          <button class="mini-btn" onclick="toggleAllFY(true)">সব খুলুন (Expand All)</button>
+          <button class="mini-btn" onclick="toggleAllFY(false)">সব বন্ধ করুন (Collapse All)</button>
+          <button class="mini-btn" onclick="expandFilledOnly()">শুধু ডেটা থাকা বছর খুলুন</button>
+        </div>
+      </div>
+      <div style="font-size:11.5px; color:#475569; margin-bottom:10px;">
+        <strong>নিয়ম:</strong> Date ঘরে মাসের তারিখ (<code>1</code> থেকে <code>31</code>) লিখুন (Tab চাপলেই যাচাই হবে)। ১০ তারিখ বা তার আগে জমা হলে ওই মাস থেকেই সুদ গণনা হবে, ১০ তারিখের পর হলে পরের মাস থেকে। এপ্রিল ২০০১–ডিসেম্বর ২০১২ পর্যন্ত Govt. Cont. = Benf. Cont.; জানুয়ারি ২০১৩–মার্চ ২০২০ পর্যন্ত Govt. Cont. = Benf. Cont. × ১.২; এপ্রিল ২০২০ থেকে Govt. Cont. ম্যানুয়ালি লিখুন।
+      </div>
+      <div id="fyContainer"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: CALCULATION SHEET (PDF PRINT) -->
+  <div id="tab-calc" class="tab-panel">
+    <div class="card no-print" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+      <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+        <label style="font-weight:700; cursor:pointer;">
+          <input type="checkbox" id="chkCompact" checked onchange="renderCalculationSheet()"> ফাঁকা বছর বাদ দিন (Compact A4 PDF)
+        </label>
+        <label style="font-weight:600; font-size:12.5px;">
+          RLO Name: <input type="text" id="h_rlo" value="TAMLUK" style="padding:3px 6px; width:110px; border:1px solid #cbd5e1; border-radius:4px;" oninput="onHeaderChange()">
+        </label>
+      </div>
+      <button class="btn btn-primary" onclick="printCalculationSheet()">🖨️ Print / Save as A4 PDF</button>
+    </div>
+
+    <div class="print-sheet" id="printSheetArea">
+      <div class="print-header">
+        <h2>CALCULATION SHEET</h2>
+        <div class="sub">SASPFUW Final Payment Statement (2001–2027)</div>
+      </div>
+
+      <table class="meta-tbl">
+        <tr>
+          <td class="lbl">Name of the LWFC</td>
+          <td class="val" id="p_lwfc"></td>
+          <td class="lbl">Name of the RLO</td>
+          <td class="val" id="p_rlo">TAMLUK</td>
+        </tr>
+        <tr>
+          <td class="lbl">SASPFUW REGISTRATION NO</td>
+          <td class="val" id="p_accNo"></td>
+          <td class="lbl">SSIN</td>
+          <td class="val" id="p_ssin"></td>
+        </tr>
+        <tr>
+          <td class="lbl">NATURE OF PAYMENT</td>
+          <td class="val" id="p_nature"></td>
+          <td class="lbl">IFS CODE</td>
+          <td class="val" id="p_ifsc"></td>
+        </tr>
+        <tr>
+          <td class="lbl">NAME OF THE BENEFICIARY</td>
+          <td class="val" id="p_benfName"></td>
+          <td class="lbl">BANK ACCOUNT</td>
+          <td class="val" id="p_bankAcc"></td>
+        </tr>
+        <tr>
+          <td class="lbl">NAME OF THE APPLICANT</td>
+          <td class="val" id="p_appName"></td>
+          <td class="lbl">AADHAAR NO</td>
+          <td class="val" id="p_aadhaar"></td>
+        </tr>
+        <tr>
+          <td class="lbl">NAME OF THE GP / WARD</td>
+          <td class="val" id="p_gp"></td>
+          <td class="lbl">MOBILE NO</td>
+          <td class="val" id="p_mobile"></td>
+        </tr>
+        <tr>
+          <td class="lbl">SL. NO. OF THE REGISTER</td>
+          <td class="val" id="p_regSl" colspan="3"></td>
+        </tr>
+      </table>
+
+      <table class="summary-tbl">
+        <thead>
+          <tr>
+            <th>F/Y</th>
+            <th>Opening Balance</th>
+            <th>Benf. Cont.</th>
+            <th>Govt. Cont.</th>
+            <th>Total Cont.</th>
+            <th>Cumulative Total</th>
+            <th>Cumulative Interest</th>
+            <th>Excess Payment</th>
+            <th>Closing Balance<br>[OB + TC + TI]</th>
+          </tr>
+        </thead>
+        <tbody id="calcTableBody"></tbody>
+      </table>
+
+      <table class="grand-box">
+        <tr>
+          <td>Beneficiary Contribution</td>
+          <td id="g_benf">0.00</td>
+        </tr>
+        <tr>
+          <td>Govt. Contribution</td>
+          <td id="g_govt">0.00</td>
+        </tr>
+        <tr>
+          <td>Interest (Rounded Down / INT)</td>
+          <td id="g_int">0</td>
+        </tr>
+        <tr>
+          <td>Excess / Adjustment Amount</td>
+          <td id="g_exc">0.00</td>
+        </tr>
+        <tr class="final-row">
+          <td>TOTAL PAYABLE =&gt;</td>
+          <td id="g_total">0.00</td>
+        </tr>
+      </table>
+
+      <div class="sig-grid">
+        <div class="sig-box">
+          <div class="role">Prepared by (SLO)</div>
+          <div style="margin-top:4px;">Date: <input type="text" id="sig_slo_date" class="sig-date-in"></div>
+        </div>
+        <div class="sig-box">
+          <div class="role">Checked by (CKCIO)</div>
+          <div style="margin-top:4px;">Date: <input type="text" id="sig_ckcio_date" class="sig-date-in" placeholder="____/____/______"></div>
+        </div>
+        <div class="sig-box">
+          <div class="role">Verified by (IMW)</div>
+          <div style="margin-top:4px;">Date: <input type="text" id="sig_imw_date" class="sig-date-in" placeholder="____/____/______"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: INTEREST RATE (ORDERS) -->
+  <div id="tab-rates" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>INTEREST RATE FINANCIAL YEAR / QUARTER WISE (WB Finance Dept. Orders)</span>
+        <button class="mini-btn no-print" onclick="resetDefaultRates()">ডিফল্ট রেট ফিরিয়ে আনুন</button>
+      </div>
+      <div style="font-size:12px; color:#475569; margin-bottom:10px;">
+        যেকোনো কোয়ার্টারের <strong>Rate of Interest (%)</strong> পরিবর্তন করলে Entry Form এবং Calculation Sheet-এ স্বয়ংক্রিয়ভাবে হিসাব আপডেট হয়ে যাবে।
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="ir-tbl">
+          <thead>
+            <tr>
+              <th>Sl</th>
+              <th>Order / Resolution No</th>
+              <th>Date</th>
+              <th>Financial Year / Period</th>
+              <th>Rate of Interest (%)</th>
+              <th>Order Link / PDF</th>
+            </tr>
+          </thead>
+          <tbody id="irTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const DEFAULT_IR_DATA = [{"id": 0, "order_no": "2802-GE", "date": "25-09-2002", "period": "2001-2002", "rate": 9.5, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/general-provident-fund-interest-rates-west-bengal/"}, {"id": 1, "order_no": "2802-GE", "date": "25-09-2002", "period": "2002-2003", "rate": 9.0, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/general-provident-fund-interest-rates-west-bengal/"}, {"id": 2, "order_no": "1137 -GE", "date": "02-06-2004", "period": "2003-2004", "rate": 8.0, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/general-provident-fund-interest-rates-west-bengal/"}, {"id": 3, "order_no": "1137 -GE", "date": "02-06-2004", "period": "2004-2005", "rate": 8.0, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/general-provident-fund-interest-rates-west-bengal/"}, {"id": 4, "order_no": "1137 -GE", "date": "02-06-2004", "period": "2005-2006", "rate": 8.0, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/general-provident-fund-interest-rates-west-bengal/"}, {"id": 5, "order_no": "1137 -GE", "date": "02-06-2004", "period": "2006-2007", "rate": 8.0, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/general-provident-fund-interest-rates-west-bengal/"}, {"id": 6, "order_no": "7916-F", "date": "21-10-2008", "period": "2007-2008", "rate": 8.0, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 7, "order_no": "5160-F", "date": "12-06-2009", "period": "2008-2009", "rate": 8.0, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 8, "order_no": "103-F", "date": "05-01-2010", "period": "2009-2010", "rate": 8.0, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 9, "order_no": "AGWB / Finance Dept", "date": "", "period": "2010-2011", "rate": 8.0, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 10, "order_no": "2908-F", "date": "09-04-2012", "period": "2011-2012 (upto 30.11.2011)", "rate": 8.0, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 11, "order_no": "2908-F", "date": "09-04-2012", "period": "2011-2012 (w. e. f. 01/12/2011 to 31/03/2012)", "rate": 8.6, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 12, "order_no": "5288-F", "date": "22-06-2012", "period": "2012-2013 (w.e.f. 01 / 04/ 2012)", "rate": 8.8, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 13, "order_no": "AGWB / 138-IR", "date": "02-02-2011", "period": "2013-2014 (w. e. f. 01 / 04/ 2013)", "rate": 8.7, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 14, "order_no": "1059-F", "date": "31-03-2014", "period": "2014-2015", "rate": 8.7, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 15, "order_no": "2854-F", "date": "11-05-2015", "period": "2015-2016", "rate": 8.7, "link_label": "View Order (2854-F)", "url": "https://wbxpress.com/rate-interest-gpf-year-2015-16/"}, {"id": 16, "order_no": "2631-F", "date": "30-06-2016", "period": "2016-2017 (w. e. f, 01/04/2016 to 30/06/2016)", "rate": 8.1, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 17, "order_no": "4024 -F", "date": "21-10-2016", "period": "2016-2017 (w. e. f. 01/07/2016 to 30/09/2016)", "rate": 8.1, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 18, "order_no": "4793-F", "date": "20-12-2016", "period": "2016-2017 (w.e.f. 01.10.2016 to 31.12.2016)", "rate": 8.0, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 19, "order_no": "656-F", "date": "21-02-2017", "period": "2016-2017 (w.e.f. 01.01.2017 to 31.03.2017)", "rate": 8.0, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 20, "order_no": "1759-F", "date": "03-05-2017", "period": "2017-2018 (01.04.2017 to 30.06.2017)", "rate": 7.9, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 21, "order_no": "3715-F", "date": "21-08-2017", "period": "2017-2018(01.07.2017 to 30.09.2017)", "rate": 7.8, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 22, "order_no": "4581-F", "date": "08-11-2017", "period": "2017-2018(01.10.2017 to 31.12.2017)", "rate": 7.8, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 23, "order_no": "407-F", "date": "07-02-2018", "period": "2017-2018(01.01.2018 to 31.03.2018)", "rate": 7.6, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 24, "order_no": "1415-F", "date": "23-04-2018", "period": "01.04.2018 to 30.06.2018", "rate": 7.6, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 25, "order_no": "2894-F", "date": "26-07-2018", "period": "01.07.2018 to 30.09.2018", "rate": 7.6, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 26, "order_no": "4011-F", "date": "01-11-2018", "period": "01.10.2018 to 31.12.2018", "rate": 8.0, "link_label": "View Order (4011-F)", "url": "https://wbxpress.com/rate-interest-gpf-december-2018/"}, {"id": 27, "order_no": "279-F", "date": "17-01-2019", "period": "01.01.2019 to 31.03.2019", "rate": 8.0, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 28, "order_no": "1563-F", "date": "24-04-2019", "period": "01.04.2019 to 30.06.2019", "rate": 8.0, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 29, "order_no": "2803-F", "date": "18-07-2019", "period": "01.07.2019 to 30.09.2019", "rate": 7.9, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 30, "order_no": "3879-F", "date": "31-10-2019", "period": "01.10.2019 to 31.12.2019", "rate": 7.9, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 31, "order_no": "464-F", "date": "22-01-2020", "period": "01.01.2020 to 31.03.2020", "rate": 7.9, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 32, "order_no": "1630-F", "date": "22-04-2020", "period": "01.04.2020 to 30.06.2020", "rate": 7.1, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 33, "order_no": "2356-F", "date": "06-08-2020", "period": "01.07.2020 to 30.09.2020", "rate": 7.1, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 34, "order_no": "3141-F", "date": "10-11-2020", "period": "01.10.2020 to 31.12.2020", "rate": 7.1, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 35, "order_no": "169-F", "date": "21-01-2021", "period": "01.01.2021 to 31.03.2021", "rate": 7.1, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 36, "order_no": "1127-F", "date": "05-05-2021", "period": "01.04.2021 to 30.06.2021", "rate": 7.1, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 37, "order_no": "1320-F", "date": "28-07-2021", "period": "01.07.2021 to 30.09.2021", "rate": 7.1, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 38, "order_no": "2142-F", "date": "02-11-2021", "period": "01.10.2021 to 31.12.2021", "rate": 7.1, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 39, "order_no": "2750-F", "date": "18-01-2022", "period": "01.01.2022 to 31.03.2022", "rate": 7.1, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 40, "order_no": "914-F(J)", "date": "19-04-2022", "period": "01.04.2022 to 30.06.2022", "rate": 7.1, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 41, "order_no": "1882-F(J)", "date": "20-07-2022", "period": "01.07.2022 to 30.09.2022", "rate": 7.1, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 42, "order_no": "2930-F(J)", "date": "20-10-2022", "period": "01.10.2022 to 31.12.2022", "rate": 7.1, "link_label": "View Order (2930-F(J))", "url": "https://wbxpress.com/interest-rate-gpf-december-2022/"}, {"id": 43, "order_no": "176-F(J)", "date": "16-01-2023", "period": "01.01.2023 to 31.03.2023", "rate": 7.1, "link_label": "View Order (176-F(J))", "url": "https://wbxpress.com/interest-rate-general-provident-fund-march-2023/"}, {"id": 44, "order_no": "019-F(J)", "date": "24-04-2023", "period": "01.04.2023 to 30.06.2023", "rate": 7.1, "link_label": "View Order (019-F(J))", "url": "https://wbxpress.com/interest-rate-general-provident-fund-june-2023/"}, {"id": 45, "order_no": "048-F(J)", "date": "19-07-2023", "period": "01.07.2023 to 30.09.2023", "rate": 7.1, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 46, "order_no": "090-F(J)", "date": "12-10-2023", "period": "01.10.2023 to 31.12.2023", "rate": 7.1, "link_label": "View Order (090-F(J))", "url": "https://wbxpress.com/interest-rate-general-provident-fund-december-2023/"}, {"id": 47, "order_no": "001-F(J)", "date": "04-01-2024", "period": "01.01.2024 to 31.03.2024", "rate": 7.1, "link_label": "View Order (001-F(J))", "url": "https://wbxpress.com/interest-rate-gpf-march-2024/"}, {"id": 48, "order_no": "067-F(J)", "date": "14-06-2024", "period": "01.04.2024 to 30.06.2024", "rate": 7.1, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 49, "order_no": "101-F(J)", "date": "06-08-2024", "period": "01.07.2024 to 30.09.2024", "rate": 7.1, "link_label": "View Order (101-F(J))", "url": "https://wbxpress.com/interest-rate-gpf-september-2024/"}, {"id": 50, "order_no": "123-F(J)", "date": "24-10-2024", "period": "01.10.2024 to 31.12.2024", "rate": 7.1, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 51, "order_no": "004-F(J)", "date": "14-01-2025", "period": "01.01.2025 to 31.03.2025", "rate": 7.1, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 52, "order_no": "023-F(J)", "date": "11-04-2025", "period": "01.04.2025 to 30.06.2025", "rate": 7.1, "link_label": "View Order (023-F(J))", "url": "https://wbxpress.com/interest-rate-general-provident-fund-june-2025/"}, {"id": 53, "order_no": "073-F(J)", "date": "09-07-2025", "period": "01.07.2025 to 30.09.2025", "rate": 7.1, "link_label": "View Order (073-F(J))", "url": "https://wbxpress.com/interest-rate-general-provident-fund-september-2025/"}, {"id": 54, "order_no": "112-F(J)", "date": "29-10-2025", "period": "01.10.2025 to 31.12.2025", "rate": 7.1, "link_label": "View Order (112-F(J))", "url": "https://wbxpress.com/interest-rate-general-provident-fund-december-2025/"}, {"id": 55, "order_no": "012-F(J)", "date": "27-01-2026", "period": "01.01.2026 to 31.03.2026", "rate": 7.1, "link_label": "View Order (012-F(J))", "url": "https://wbxpress.com/interest-rate-general-provident-fund-march-2026/"}, {"id": 56, "order_no": "070-F(J)", "date": "09-04-2026", "period": "01.04.2026 to 30.06.2026", "rate": 7.1, "link_label": "WB GPF Order Archive", "url": "https://wbxpress.com/circulars/gpf/"}, {"id": 57, "order_no": "108-F(J)", "date": "28-07-2026", "period": "01.07.2026 to 30.09.2026", "rate": 7.1, "link_label": "View Order (108-F(J))", "url": "https://wbxpress.com/interest-rate-general-provident-fund-september-2026/"}, {"id": 58, "order_no": "155-F(J)", "date": "13-10-2026", "period": "01.10.2026 to 31.12.2026", "rate": 7.1, "link_label": "View Order (155-F(J))", "url": "https://wbxpress.com/interest-rate-general-provident-fund-december-2026/"}, {"id": 59, "order_no": "Awaited", "date": "", "period": "01.01.2027 to 31.03.2027", "rate": 7.1, "link_label": "Order Awaited", "url": ""}];
+
+const DEFAULT_GPS = [
+  "Anantapur-I", "Anantapur-II", "Bishnubar-I", "Bishnubar-II",
+  "Nilkunthia", "Padumpur-I", "Padumpur-II", "Pipulberia-I",
+  "Pipulberia-II", "Srirampur-I", "Srirampur-II", "Uttar Sonamui"
+];
+
+const MONTHS = [
+  "(4) APR", "(5) MAY", "(6) JUN", "(7) JUL", "(8) AUG", "(9) SEP",
+  "(10) OCT", "(11) NOV", "(12) DEC", "(1) JAN", "(2) FEB", "(3) MAR"
+];
+
+const STORAGE_KEY = 'saspfuw_fp_app_v1';
+const GP_STORAGE_KEY = 'saspfuw_custom_gps_v1';
+
+let irRates = JSON.parse(JSON.stringify(DEFAULT_IR_DATA));
+let appManualApplicant = false;
+
+let entryData = createEmptyEntryData();
+
+function createEmptyEntryData() {
+  const arr = [];
+  for (let fy = 0; fy < 26; fy++) {
+    const months = [];
+    for (let m = 0; m < 12; m++) {
+      months.push({ book: '', receipt: '', day: '', benf: '', govt: '', excess: '' });
+    }
+    arr.push(months);
+  }
+  return arr;
+}
+
+function getIrIndex(fyIdx, mIdx) {
+  if (fyIdx <= 9) return fyIdx;
+  if (fyIdx === 10) return mIdx <= 7 ? 10 : 11;
+  if (fyIdx === 11) return 12;
+  if (fyIdx === 12) return 13;
+  if (fyIdx === 13) return 14;
+  if (fyIdx === 14) return 15;
+  const qIdx = Math.floor(mIdx / 3);
+  return 16 + (fyIdx - 15) * 4 + qIdx;
+}
+
+function getRuleType(fyIdx, mIdx) {
+  if (fyIdx < 11 || (fyIdx === 11 && mIdx <= 8)) return 0;
+  if ((fyIdx === 11 && mIdx >= 9) || (fyIdx >= 12 && fyIdx <= 18)) return 1;
+  return 2;
+}
+
+function fmt2(n) {
+  return (Number(n) || 0).toFixed(2);
+}
+
+function loadGPList() {
+  let custom = [];
+  try { custom = JSON.parse(localStorage.getItem(GP_STORAGE_KEY) || '[]'); } catch(e) {}
+  const all = Array.from(new Set([...DEFAULT_GPS, ...custom])).sort();
+  const dl = document.getElementById('gpList');
+  dl.innerHTML = all.map(g => `<option value="${g}"></option>`).join('');
+}
+
+function saveCustomGP(val) {
+  const v = (val || '').trim();
+  if (!v) return;
+  let custom = [];
+  try { custom = JSON.parse(localStorage.getItem(GP_STORAGE_KEY) || '[]'); } catch(e) {}
+  if (!DEFAULT_GPS.includes(v) && !custom.includes(v)) {
+    custom.push(v);
+    localStorage.setItem(GP_STORAGE_KEY, JSON.stringify(custom));
+    loadGPList();
+  }
+}
+
+function initTodayDate() {
+  const d = new Date();
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  document.getElementById('sig_slo_date').value = `${dd}/${mm}/${yyyy}`;
+}
+
+function buildEntryUI() {
+  const container = document.getElementById('fyContainer');
+  let html = '';
+  for (let fy = 0; fy < 26; fy++) {
+    const y1 = 2001 + fy;
+    const y2 = y1 + 1;
+    const isPost2020 = fy >= 19;
+    html += `
+      <div class="fy-block" id="fy-block-${fy}">
+        <div class="fy-header" onclick="toggleFY(${fy})">
+          <div class="fy-header-left">
+            <span id="fy-arrow-${fy}">▶</span>
+            <span>April, ${y1} – March, ${y2}</span>
+            <span class="fy-badge" id="fy-badge-${fy}">Empty</span>
+          </div>
+          <div class="fy-header-right">
+            <span>OB: <strong id="fy-ob-hdr-${fy}">0.00</strong></span>
+            <span>Cont: <strong id="fy-cont-hdr-${fy}">0.00</strong></span>
+            <span>Int: <strong id="fy-int-hdr-${fy}">0.00</strong></span>
+            <span>Closing: <strong id="fy-cls-hdr-${fy}">0.00</strong></span>
+          </div>
+        </div>
+        <div class="fy-body">
+          <div class="fy-quickbar">
+            <span>Quick Fill (${y1}–${y2}):</span>
+            ${!isPost2020
+              ? `<button class="mini-btn" onclick="quickFillFY(${fy}, 20, 1)">সব মাসে ₹20 (তারিখ 1)</button>
+                 <button class="mini-btn" onclick="quickFillFY(${fy}, 25, 1)">সব মাসে ₹25 (তারিখ 1)</button>`
+              : `<button class="mini-btn" onclick="quickFillFY(${fy}, 55, 1)">সব মাসে Govt ₹55 (তারিখ 1)</button>`
+            }
+            <button class="mini-btn" style="color:#b71c1c;" onclick="clearFY(${fy})">এই বছর মুছুন</button>
+          </div>
+          <table class="entry-tbl">
+            <thead>
+              <tr>
+                <th style="width:62px;">Book No</th>
+                <th style="width:68px;">Receipt No</th>
+                <th style="width:52px;">Date<br>(1–31)</th>
+                <th style="width:76px;">Benf. Cont.</th>
+                <th style="width:76px;">Govt. Cont.</th>
+                <th style="width:68px;">Month</th>
+                <th style="width:54px;">Rate %</th>
+                <th style="width:76px;">Total Cont.</th>
+                <th style="width:86px;">Cumulative Total</th>
+                <th style="width:76px;">Monthly Int.</th>
+                <th style="width:72px;">Excess Pay</th>
+                <th style="width:74px;">This Month</th>
+                <th style="width:74px;">Next Month</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="9" style="text-align:right; font-weight:700; background:#f8fafc;">Opening Balance :</td>
+                <td colspan="4" class="calc-cell" style="font-weight:700;" id="ob-${fy}">0.00</td>
+              </tr>`;
+
+    for (let m = 0; m < 12; m++) {
+      const rule = getRuleType(fy, m);
+      html += `
+              <tr>
+                <td><input type="text" class="txt-in" id="bk-${fy}-${m}" oninput="setCell(${fy},${m},'book',this.value)"></td>
+                <td><input type="text" class="txt-in" id="rc-${fy}-${m}" oninput="setCell(${fy},${m},'receipt',this.value)"></td>
+                <td><input type="text" class="txt-in" id="dy-${fy}-${m}" maxlength="10" placeholder="1-31" oninput="setCell(${fy},${m},'day',this.value)" onblur="validateDay(${fy},${m},this)"></td>
+                <td><input type="number" step="any" id="bf-${fy}-${m}" oninput="setCell(${fy},${m},'benf',this.value)"></td>
+                <td>${rule === 2
+                  ? `<input type="number" step="any" id="gv-${fy}-${m}" oninput="setCell(${fy},${m},'govt',this.value)">`
+                  : `<span id="gv-${fy}-${m}" class="calc-val">0.00</span>`
+                }</td>
+                <td class="month-cell">${MONTHS[m]}</td>
+                <td class="calc-cell" id="rt-${fy}-${m}">0.0</td>
+                <td class="calc-cell" id="tc-${fy}-${m}">0.00</td>
+                <td class="calc-cell" id="ct-${fy}-${m}">0.00</td>
+                <td class="calc-cell" id="ci-${fy}-${m}">0.00</td>
+                <td><input type="number" step="any" id="ex-${fy}-${m}" oninput="setCell(${fy},${m},'excess',this.value)"></td>
+                <td class="calc-cell" id="tm-${fy}-${m}">0.00</td>
+                <td class="calc-cell" id="nm-${fy}-${m}">0.00</td>
+              </tr>`;
+    }
+
+    html += `
+              <tr class="tot-row">
+                <td colspan="3">TOTAL =&gt;</td>
+                <td id="tot-d-${fy}">0.00</td>
+                <td id="tot-e-${fy}">0.00</td>
+                <td colspan="2"></td>
+                <td id="tot-h-${fy}">0.00</td>
+                <td id="tot-i-${fy}">0.00</td>
+                <td id="tot-j-${fy}">0.00</td>
+                <td id="tot-k-${fy}">0.00</td>
+                <td colspan="2"></td>
+              </tr>
+              <tr class="cls-row">
+                <td colspan="11" style="text-align:left;">Closing Balance : [ Opening Balance + Total Contribution (This F/Y) + Total Interest ]</td>
+                <td colspan="2" style="text-align:right;" id="cls-${fy}">0.00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+  container.innerHTML = html;
+}
+
+function buildRatesUI() {
+  const tbody = document.getElementById('irTableBody');
+  tbody.innerHTML = irRates.map((item, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td><strong>${item.order_no}</strong></td>
+      <td>${item.date || '—'}</td>
+      <td style="text-align:left;">${item.period}</td>
+      <td>
+        <input type="number" step="0.1" class="rate-in" value="${item.rate}" onchange="updateRate(${idx}, this.value)"> %
+      </td>
+      <td>
+        ${item.url
+          ? `<a href="${item.url}" target="_blank" rel="noopener noreferrer">${item.link_label} ↗</a>`
+          : `<span style="color:#64748b;">${item.link_label}</span>`
+        }
+      </td>
+    </tr>
+  `).join('');
+}
+
+function updateRate(idx, val) {
+  const num = parseFloat(val);
+  if (!isNaN(num) && num >= 0) {
+    irRates[idx].rate = num;
+    recalculateAll();
+    saveState();
+  }
+}
+
+function resetDefaultRates() {
+  if (!confirm('আপনি কি সব সুদের হার সরকারি ডিফল্ট রেটে ফিরিয়ে আনতে চান?')) return;
+  irRates = JSON.parse(JSON.stringify(DEFAULT_IR_DATA));
+  buildRatesUI();
+  recalculateAll();
+  saveState();
+}
+
+function toggleFY(fy) {
+  const el = document.getElementById(`fy-block-${fy}`);
+  const arr = document.getElementById(`fy-arrow-${fy}`);
+  el.classList.toggle('open');
+  arr.textContent = el.classList.contains('open') ? '▼' : '▶';
+}
+
+function toggleAllFY(open) {
+  for (let fy = 0; fy < 26; fy++) {
+    const el = document.getElementById(`fy-block-${fy}`);
+    const arr = document.getElementById(`fy-arrow-${fy}`);
+    if (open) { el.classList.add('open'); arr.textContent = '▼'; }
+    else { el.classList.remove('open'); arr.textContent = '▶'; }
+  }
+}
+
+function expandFilledOnly() {
+  for (let fy = 0; fy < 26; fy++) {
+    const hasData = entryData[fy].some(m => m.benf !== '' || m.govt !== '' || m.excess !== '' || m.day !== '');
+    const el = document.getElementById(`fy-block-${fy}`);
+    const arr = document.getElementById(`fy-arrow-${fy}`);
+    if (hasData) { el.classList.add('open'); arr.textContent = '▼'; }
+    else { el.classList.remove('open'); arr.textContent = '▶'; }
+  }
+}
+
+function validateDay(fy, m, inputEl) {
+  let raw = (inputEl.value || '').trim();
+  if (raw === '') {
+    inputEl.classList.remove('invalid');
+    return;
+  }
+  const dateMatch = raw.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);
+  if (dateMatch) {
+    raw = String(parseInt(dateMatch[1], 10));
+    inputEl.value = raw;
+    entryData[fy][m].day = raw;
+  }
+  const num = Number(raw);
+  if (!Number.isInteger(num) || num < 1 || num > 31) {
+    inputEl.classList.add('invalid');
+    alert('তারিখ (Date) অবশ্যই 1 থেকে 31 এর মধ্যে হতে হবে!');
+    setTimeout(() => inputEl.focus(), 10);
+  } else {
+    inputEl.classList.remove('invalid');
+    recalculateAll();
+    saveState();
+  }
+}
+
+function setCell(fy, m, field, val) {
+  entryData[fy][m][field] = val;
+  recalculateAll();
+  saveState();
+}
+
+function quickFillFY(fy, amount, dayVal) {
+  const isPost2020 = fy >= 19;
+  for (let m = 0; m < 12; m++) {
+    entryData[fy][m].day = String(dayVal);
+    document.getElementById(`dy-${fy}-${m}`).value = String(dayVal);
+    if (isPost2020) {
+      entryData[fy][m].govt = String(amount);
+      document.getElementById(`gv-${fy}-${m}`).value = String(amount);
+    } else {
+      entryData[fy][m].benf = String(amount);
+      document.getElementById(`bf-${fy}-${m}`).value = String(amount);
+    }
+  }
+  recalculateAll();
+  saveState();
+}
+
+function clearFY(fy) {
+  const y1 = 2001 + fy;
+  if (!confirm(`আপনি কি April ${y1} – March ${y1 + 1} বছরের সমস্ত এন্ট্রি মুছে ফেলতে চান?`)) return;
+  for (let m = 0; m < 12; m++) {
+    entryData[fy][m] = { book: '', receipt: '', day: '', benf: '', govt: '', excess: '' };
+    document.getElementById(`bk-${fy}-${m}`).value = '';
+    document.getElementById(`rc-${fy}-${m}`).value = '';
+    document.getElementById(`dy-${fy}-${m}`).value = '';
+    document.getElementById(`bf-${fy}-${m}`).value = '';
+    if (fy >= 19) document.getElementById(`gv-${fy}-${m}`).value = '';
+    document.getElementById(`ex-${fy}-${m}`).value = '';
+  }
+  recalculateAll();
+  saveState();
+}
+
+let lastCalcSummary = [];
+
+function recalculateAll() {
+  let openingBalance = 0;
+  let grandBenf = 0, grandGovt = 0, grandIntRaw = 0, grandExc = 0;
+  lastCalcSummary = [];
+
+  for (let fy = 0; fy < 26; fy++) {
+    const y1 = 2001 + fy;
+    const y2 = y1 + 1;
+    let sumD = 0, sumE = 0, sumH = 0, sumI = 0, sumJ = 0, sumK = 0;
+    let prevI = 0, prevM = 0;
+    let fyHasInput = false;
+
+    document.getElementById(`ob-${fy}`).textContent = fmt2(openingBalance);
+
+    for (let m = 0; m < 12; m++) {
+      const row = entryData[fy][m];
+      const rule = getRuleType(fy, m);
+      const rate = irRates[getIrIndex(fy, m)].rate;
+
+      const dayNum = row.day === '' ? 0 : (parseInt(row.day, 10) || 0);
+      const d = parseFloat(row.benf) || 0;
+      let e = 0;
+      if (rule === 0) e = d;
+      else if (rule === 1) e = d + (d / 25) * 5;
+      else e = parseFloat(row.govt) || 0;
+
+      const k = parseFloat(row.excess) || 0;
+      if (d !== 0 || e !== 0 || k !== 0) fyHasInput = true;
+
+      const h = (rule === 2) ? e : (d + e);
+      const amtThis = (dayNum < 11) ? h : 0;
+      const amtNext = (dayNum > 10) ? h : 0;
+
+      let cumTotal = 0;
+      if (m === 0) {
+        cumTotal = (dayNum < 11) ? (openingBalance + amtThis) : openingBalance;
+      } else {
+        cumTotal = (dayNum < 11) ? (prevI + amtThis + prevM) : (prevI + prevM);
+      }
+
+      const monthlyInt = (cumTotal * rate) / 1200;
+
+      sumD += d; sumE += e; sumH += h; sumI += cumTotal; sumJ += monthlyInt; sumK += k;
+      prevI = cumTotal;
+      prevM = amtNext;
+
+      if (rule !== 2) {
+        document.getElementById(`gv-${fy}-${m}`).textContent = fmt2(e);
+      }
+      document.getElementById(`rt-${fy}-${m}`).textContent = rate.toFixed(1);
+      document.getElementById(`tc-${fy}-${m}`).textContent = fmt2(h);
+      document.getElementById(`ct-${fy}-${m}`).textContent = fmt2(cumTotal);
+      document.getElementById(`ci-${fy}-${m}`).textContent = fmt2(monthlyInt);
+      document.getElementById(`tm-${fy}-${m}`).textContent = fmt2(amtThis);
+      document.getElementById(`nm-${fy}-${m}`).textContent = fmt2(amtNext);
+    }
+
+    const closingBalance = openingBalance + sumH + sumJ;
+
+    document.getElementById(`tot-d-${fy}`).textContent = fmt2(sumD);
+    document.getElementById(`tot-e-${fy}`).textContent = fmt2(sumE);
+    document.getElementById(`tot-h-${fy}`).textContent = fmt2(sumH);
+    document.getElementById(`tot-i-${fy}`).textContent = fmt2(sumI);
+    document.getElementById(`tot-j-${fy}`).textContent = fmt2(sumJ);
+    document.getElementById(`tot-k-${fy}`).textContent = fmt2(sumK);
+    document.getElementById(`cls-${fy}`).textContent = fmt2(closingBalance);
+
+    document.getElementById(`fy-ob-hdr-${fy}`).textContent = fmt2(openingBalance);
+    document.getElementById(`fy-cont-hdr-${fy}`).textContent = fmt2(sumH);
+    document.getElementById(`fy-int-hdr-${fy}`).textContent = fmt2(sumJ);
+    document.getElementById(`fy-cls-hdr-${fy}`).textContent = fmt2(closingBalance);
+
+    const badge = document.getElementById(`fy-badge-${fy}`);
+    if (fyHasInput) {
+      badge.textContent = 'Entered';
+      badge.classList.add('has-data');
+    } else if (openingBalance > 0) {
+      badge.textContent = 'Interest Only';
+      badge.classList.remove('has-data');
+    } else {
+      badge.textContent = 'Empty';
+      badge.classList.remove('has-data');
+    }
+
+    const calcClosing = (fy === 0) ? (sumD + sumE + sumJ) : (openingBalance + sumD + sumE + sumJ);
+
+    lastCalcSummary.push({
+      fyLabel: `${y1}-${y2}`,
+      ob: openingBalance,
+      benf: sumD,
+      govt: sumE,
+      totCont: sumH,
+      cumTot: sumI,
+      cumInt: sumJ,
+      excess: sumK,
+      closing: calcClosing,
+      active: (openingBalance > 0 || sumD > 0 || sumE > 0 || sumK > 0)
+    });
+
+    grandBenf += sumD;
+    grandGovt += sumE;
+    grandIntRaw += sumJ;
+    grandExc += sumK;
+    openingBalance = closingBalance;
+  }
+
+  const grandInt = Math.floor(grandIntRaw);
+  const grandTotal = grandBenf + grandGovt + grandInt + grandExc;
+
+  document.getElementById('topBenf').textContent = fmt2(grandBenf);
+  document.getElementById('topGovt').textContent = fmt2(grandGovt);
+  document.getElementById('topInt').textContent = String(grandInt);
+  document.getElementById('topExc').textContent = fmt2(grandExc);
+  document.getElementById('topTotal').textContent = fmt2(grandTotal);
+
+  document.getElementById('g_benf').textContent = fmt2(grandBenf);
+  document.getElementById('g_govt').textContent = fmt2(grandGovt);
+  document.getElementById('g_int').textContent = String(grandInt);
+  document.getElementById('g_exc').textContent = fmt2(grandExc);
+  document.getElementById('g_total').textContent = fmt2(grandTotal);
+
+  renderCalculationSheet();
+}
+
+function renderCalculationSheet() {
+  const compact = document.getElementById('chkCompact').checked;
+  const tbody = document.getElementById('calcTableBody');
+  const rows = compact ? lastCalcSummary.filter(r => r.active) : lastCalcSummary;
+
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:12px; color:#64748b;">এখনও কোনো এন্ট্রি দেওয়া হয়নি (No entries yet)</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.fyLabel}</td>
+      <td>${fmt2(r.ob)}</td>
+      <td>${fmt2(r.benf)}</td>
+      <td>${fmt2(r.govt)}</td>
+      <td>${fmt2(r.totCont)}</td>
+      <td>${fmt2(r.cumTot)}</td>
+      <td>${fmt2(r.cumInt)}</td>
+      <td>${fmt2(r.excess)}</td>
+      <td><strong>${fmt2(r.closing)}</strong></td>
+    </tr>
+  `).join('');
+}
+
+function onBenfNameInput() {
+  const benf = document.getElementById('h_benfName').value;
+  if (!appManualApplicant) {
+    document.getElementById('h_appName').value = benf;
+  }
+  onHeaderChange();
+}
+
+function onAppNameInput() {
+  const app = document.getElementById('h_appName').value;
+  appManualApplicant = app.trim() !== '';
+  onHeaderChange();
+}
+
+function onHeaderChange() {
+  const map = [
+    ['h_lwfc', 'p_lwfc'], ['h_rlo', 'p_rlo'], ['h_accNo', 'p_accNo'],
+    ['h_ssin', 'p_ssin'], ['h_nature', 'p_nature'], ['h_ifsc', 'p_ifsc'],
+    ['h_benfName', 'p_benfName'], ['h_bankAcc', 'p_bankAcc'],
+    ['h_appName', 'p_appName'], ['h_aadhaar', 'p_aadhaar'],
+    ['h_gp', 'p_gp'], ['h_mobile', 'p_mobile'], ['h_regSl', 'p_regSl']
+  ];
+  map.forEach(([src, dst]) => {
+    document.getElementById(dst).textContent = document.getElementById(src).value || '';
+  });
+  saveState();
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${name}`).classList.add('active');
+  const idx = name === 'entry' ? 0 : (name === 'calc' ? 1 : 2);
+  document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+  if (name === 'calc') renderCalculationSheet();
+}
+
+function printCalculationSheet() {
+  const benf = (document.getElementById('h_benfName').value || 'Beneficiary').trim();
+  const gp = (document.getElementById('h_gp').value || 'GP').trim();
+  const oldTitle = document.title;
+  document.title = `${benf}-${gp}`;
+
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('print-target'));
+  document.getElementById('tab-calc').classList.add('print-target');
+  renderCalculationSheet();
+  window.print();
+  setTimeout(() => { document.title = oldTitle; }, 500);
+}
+
+function getHeaderState() {
+  return {
+    accNo: document.getElementById('h_accNo').value,
+    ssin: document.getElementById('h_ssin').value,
+    nature: document.getElementById('h_nature').value,
+    benfName: document.getElementById('h_benfName').value,
+    appName: document.getElementById('h_appName').value,
+    lwfc: document.getElementById('h_lwfc').value,
+    gp: document.getElementById('h_gp').value,
+    regSl: document.getElementById('h_regSl').value,
+    bankAcc: document.getElementById('h_bankAcc').value,
+    ifsc: document.getElementById('h_ifsc').value,
+    aadhaar: document.getElementById('h_aadhaar').value,
+    mobile: document.getElementById('h_mobile').value,
+    rlo: document.getElementById('h_rlo').value,
+    sloDate: document.getElementById('sig_slo_date').value,
+    ckcioDate: document.getElementById('sig_ckcio_date').value,
+    imwDate: document.getElementById('sig_imw_date').value
+  };
+}
+
+function applyState(state) {
+  if (!state) return;
+  if (state.header) {
+    const h = state.header;
+    document.getElementById('h_accNo').value = h.accNo || '';
+    document.getElementById('h_ssin').value = h.ssin || '';
+    document.getElementById('h_nature').value = h.nature || '';
+    document.getElementById('h_benfName').value = h.benfName || '';
+    document.getElementById('h_appName').value = h.appName || '';
+    document.getElementById('h_lwfc').value = h.lwfc || '';
+    document.getElementById('h_gp').value = h.gp || '';
+    document.getElementById('h_regSl').value = h.regSl || '';
+    document.getElementById('h_bankAcc').value = h.bankAcc || '';
+    document.getElementById('h_ifsc').value = h.ifsc || '';
+    document.getElementById('h_aadhaar').value = h.aadhaar || '';
+    document.getElementById('h_mobile').value = h.mobile || '';
+    document.getElementById('h_rlo').value = h.rlo || 'TAMLUK';
+    if (h.sloDate) document.getElementById('sig_slo_date').value = h.sloDate;
+    if (h.ckcioDate) document.getElementById('sig_ckcio_date').value = h.ckcioDate;
+    if (h.imwDate) document.getElementById('sig_imw_date').value = h.imwDate;
+  }
+  if (state.irRates && state.irRates.length === 60) {
+    irRates = state.irRates;
+    buildRatesUI();
+  }
+  if (state.entryData && state.entryData.length === 26) {
+    entryData = state.entryData;
+    for (let fy = 0; fy < 26; fy++) {
+      for (let m = 0; m < 12; m++) {
+        const row = entryData[fy][m];
+        document.getElementById(`bk-${fy}-${m}`).value = row.book || '';
+        document.getElementById(`rc-${fy}-${m}`).value = row.receipt || '';
+        document.getElementById(`dy-${fy}-${m}`).value = row.day || '';
+        document.getElementById(`bf-${fy}-${m}`).value = row.benf || '';
+        if (fy >= 19) document.getElementById(`gv-${fy}-${m}`).value = row.govt || '';
+        document.getElementById(`ex-${fy}-${m}`).value = row.excess || '';
+      }
+    }
+  }
+  onHeaderChange();
+  recalculateAll();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      header: getHeaderState(),
+      entryData: entryData,
+      irRates: irRates
+    }));
+  } catch(e) {}
+}
+
+function clearAllData() {
+  if (!confirm('আপনি কি নিশ্চিত যে সমস্ত তথ্য (উপভোক্তার বিবরণ ও মাসিক এন্ট্রি) মুছে ফেলতে চান?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  entryData = createEmptyEntryData();
+  appManualApplicant = false;
+  ['h_accNo','h_ssin','h_nature','h_benfName','h_appName','h_lwfc','h_gp','h_regSl','h_bankAcc','h_ifsc','h_aadhaar','h_mobile','sig_ckcio_date','sig_imw_date'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  initTodayDate();
+  for (let fy = 0; fy < 26; fy++) {
+    for (let m = 0; m < 12; m++) {
+      document.getElementById(`bk-${fy}-${m}`).value = '';
+      document.getElementById(`rc-${fy}-${m}`).value = '';
+      document.getElementById(`dy-${fy}-${m}`).value = '';
+      document.getElementById(`bf-${fy}-${m}`).value = '';
+      if (fy >= 19) document.getElementById(`gv-${fy}-${m}`).value = '';
+      document.getElementById(`ex-${fy}-${m}`).value = '';
+    }
+  }
+  onHeaderChange();
+  recalculateAll();
+}
+
+function exportJSON() {
+  const benf = (document.getElementById('h_benfName').value || 'SASPFUW_Record').trim().replace(/[\\/:*?"<>|]/g, '_');
+  const gp = (document.getElementById('h_gp').value || 'GP').trim().replace(/[\\/:*?"<>|]/g, '_');
+  const blob = new Blob([JSON.stringify({
+    header: getHeaderState(),
+    entryData: entryData,
+    irRates: irRates
+  }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${benf}-${gp}.json`;
+  a.click();
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      applyState(parsed);
+      expandFilledOnly();
+      alert('ব্যাকআপ ফাইল সফলভাবে লোড হয়েছে!');
+    } catch(err) {
+      alert('ফাইলটি সঠিক JSON ব্যাকআপ নয়।');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// Boot
+loadGPList();
+initTodayDate();
+buildEntryUI();
+buildRatesUI();
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) applyState(JSON.parse(saved));
+  else { onHeaderChange(); recalculateAll(); }
+} catch(e) {
+  onHeaderChange();
+  recalculateAll();
+}
+if (!entryData.some(fy => fy.some(m => m.benf !== '' || m.govt !== ''))) {
+  toggleFY(0);
+} else {
+  expandFilledOnly();
+}
+</script>
+</body>
+</html>
